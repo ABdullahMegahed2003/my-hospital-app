@@ -3,8 +3,18 @@
 import { useState } from "react";
 import { MdPerson, MdMedicalServices, MdEventAvailable } from "react-icons/md";
 
+type Appointment = {
+  id: number;
+  patient: string;
+  doctor: string;
+  specialty: string;
+  date: string;
+  time: string;
+  status: string;
+};
+
 // بيانات تجريبية للمريض
-const appointmentsData = [
+const appointmentsData: Appointment[] = [
   {
     id: 1,
     patient: "محمد أحمد",
@@ -35,19 +45,19 @@ const appointmentsData = [
 ];
 
 export default function PatientAppointments() {
-  const [appointments, setAppointments] = useState(appointmentsData);
+  const [appointments, setAppointments] = useState<Appointment[]>(appointmentsData);
 
-  // دالة لتغيير الحالة (مثلاً من المعلق → مؤكد / ملغى)
-  const changeStatus = (id, newStatus) => {
-    setAppointments(prev =>
-      prev.map(app =>
+  // دالة تغيير حالة الموعد
+  const changeStatus = (id: number, newStatus: string) => {
+    setAppointments((prev) =>
+      prev.map((app) =>
         app.id === id ? { ...app, status: newStatus } : app
       )
     );
   };
 
-  // دالة لتحديد لون الحالة
-  const statusColor = status => {
+  // تحديد لون الحالة
+  const statusColor = (status: string) => {
     switch (status) {
       case "معلق":
         return "bg-gray-200 text-gray-800";
@@ -68,13 +78,13 @@ export default function PatientAppointments() {
       </h1>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {appointments.map(app => (
+        {appointments.map((app) => (
           <div
             key={app.id}
             className="bg-white rounded-3xl shadow-lg p-6 hover:shadow-xl transition-shadow duration-300 flex flex-col gap-4"
           >
             <div className="flex flex-col md:flex-row md:items-center md:gap-6 gap-3">
-              
+
               <div className="flex items-center gap-3 text-lg font-semibold text-gray-800">
                 <MdPerson size={26} className="text-blue-600" />
                 {app.patient}
@@ -91,7 +101,7 @@ export default function PatientAppointments() {
               </div>
             </div>
 
-            {/* الحالة */}
+            {/* حالة الموعد */}
             <div className="flex items-center gap-3">
               <span
                 className={`inline-block w-fit px-5 py-2 rounded-full font-semibold text-sm ${statusColor(app.status)}`}
@@ -99,7 +109,6 @@ export default function PatientAppointments() {
                 {app.status}
               </span>
 
-              {/* أزرار لتغيير الحالة */}
               {app.status === "معلق" && (
                 <div className="flex gap-2">
                   <button
@@ -108,6 +117,7 @@ export default function PatientAppointments() {
                   >
                     تأكيد
                   </button>
+
                   <button
                     onClick={() => changeStatus(app.id, "ملغى")}
                     className="bg-red-600 text-white px-3 py-1 rounded hover:bg-red-700"
